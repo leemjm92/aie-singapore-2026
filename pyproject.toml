@@ -1,0 +1,15 @@
+[project]
+name = "slide-extractor"
+version = "0.1.0"
+description = "Extract presentation slides from MP4 video files using computer vision"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "click>=8.4.0",
+    "ffmpeg-python>=0.2.0",
+    "numpy>=2.4.5",
+    "opencv-python-headless>=4.13.0.92",
+]
+
+[project.scripts]
+slide-extract = "tools.slide_extractor:cli"
