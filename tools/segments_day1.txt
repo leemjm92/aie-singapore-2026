@@ -1,0 +1,38 @@
+00:34:06 - Opening remarks by Sherry
+00:41:40 - Dr Vivian Balakrishnan (MFA): second brain workflows, AI adoption, personal understanding, and accountability
+01:10:02 - Gavriel Cohen (NanoCo): NanoClaw guardrails, container isolation, and safe autonomous pull request agents
+01:25:07 - Thibault Sottiaux (OpenAI): Codex across the software lifecycle, agent reviews, and approval fatigue
+01:48:21 - Dr Feng Yuzhang (GovTech Singapore): AI native government services, sovereign harnesses, and public sector deployment
+02:03:39 - Phil Hedayatnia (Airfoil): design intent, human taste, and keeping AI products from flattening into sameness
+02:14:53 - Annie Luo (Google): the friction worth keeping in shopping, travel, and subjective AI UX
+02:22:53 - Break: Morning coffee
+02:23:13 - Keziah: guided sensory meditation with a vibe coded particle visualizer
+02:41:34 - Jimmy Lai (Vercel): framework ergonomics for agent first developers, docs, and fast shipping
+03:01:11 - Vedran Jukic (Daytona): why autonomous agents need sandboxes, isolation, and strict boundaries
+03:11:13 - Vaishant Kameswaran & Rohan Kumar (Greptile): what five million vibe coded PRs reveal about agent bug profiles
+03:21:09 - Yuntong Zhang (Sonar): code quality agents, remediation loops, and executable evals
+03:32:54 - Eugene Cheah (Featherless): what people use open models for, from local laptops to coding
+03:42:10 - Max Buckley (Exa AI): what comes next when software scarcity and coding costs collapse
+03:54:00 - Mark Doyle (Stripe): Minions, one shot coding agents, and the LLM judge loop
+04:09:04 - Li Hau Tan (Simular): computer use agents that click, type, and operate legacy software
+04:20:24 - Break: Lunch
+05:33:27 - Ryo Lu (Cursor): designing Cursor 3, Baby Cursor, and software that feels like play
+05:56:08 - Aosheng Ran (Figma): multi modal, multi player AI canvases for divergent co creation
+06:08:04 - Selim Arguel (Menlo Research): sim to real pipelines, vibe coded robotics, and open source humanoids
+06:19:19 - Alberto Taiuti (Reactor): world models, real time video, and generative software primitives
+06:30:19 - Jan Liphardt (OpenMind): the Android moment for robots, embodied AI, and social intelligence
+06:40:53 - Andrew Tan (Groq): GroqCloud, low latency inference, custom hardware, and global routing
+06:51:45 - Daria Soboleva (Cerebras): scaling MoE training past GPU communication bottlenecks
+07:02:11 - Break: Afternoon
+07:02:42 - Keziah: afternoon sensory reset with a vibe coded particle visualizer
+07:33:02 - Zixuan Li (Z ai): GLM 5.1, open models, and long horizon task reliability
+07:55:31 - Boris Starkov (ElevenLabs): speech engines, turn taking, and conversational voice agents
+08:07:29 - Jackman Ong (Prime Intellect): recursive language models, memory, and long running agents
+08:19:29 - Michelle Julia (Bluelabs): emotionally intelligent AI for trust, negotiation, and long term relationships
+08:30:10 - Jacky Mok (Reka): from language models to physical intelligence and world models
+08:41:33 - Gokul Srinivasan (Antim Labs): simulation, games, and faster robotics training loops
+08:53:58 - Wei Wei Hsu (Lentil): eastern product building, cultural context, and local storytelling
+09:02:39 - Anun Joshi (Bland): voice AI failure modes beyond the model itself
+09:15:05 - Linh Nguyen (Obello): beyond flat design output, editable brand systems, and AI creative ops
+09:26:24 - Stefania Druga (Sakana): sovereign AI, local model ecosystems, and Japan specific deployment
+09:38:59 - swyx: the agent lab nation, agent harnesses, evals, and enterprise deployment

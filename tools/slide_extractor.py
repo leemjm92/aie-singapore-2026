@@ -1,4 +1,4 @@
-"""Extract presentation slides from MP4 video files using computer vision."""
+"""Extract presentation slides from video files using computer vision."""
 
 import json
 import os
@@ -12,63 +12,62 @@ import cv2
 import numpy as np
 
 
-# Transcript folders and their time ranges (HH:MM:SS start - end)
-TRANSCRIPT_SCHEDULE: list[tuple[str, float, float]] = [
-    ("01_opening_remarks_sherry", "00:34:06", "00:41:40"),
-    ("02_dr_vivian_balakrishnan", "00:41:40", "01:10:02"),
-    ("03_gavriel_cohen_nanoco", "01:10:02", "01:25:07"),
-    ("04_thibault_sottiaux_openai", "01:25:07", "01:48:21"),
-    ("05_dr_feng_yuzhang_govtech", "01:48:21", "02:03:39"),
-    ("06_phil_hedayatnia_airfoil", "02:03:39", "02:14:53"),
-    ("07_annie_luo_google", "02:14:53", "02:22:53"),
-    ("08_break_morning_coffee", "02:22:53", "02:23:13"),
-    ("09_keziah_meditation", "02:23:13", "02:41:34"),
-    ("10_jimmy_lai_vercel", "02:41:34", "03:01:11"),
-    ("11_vedran_jukic_daytona", "03:01:11", "03:11:13"),
-    ("12_vaishant_rohan_greptile", "03:11:13", "03:21:09"),
-    ("13_yuntong_zhang_sonar", "03:21:09", "03:32:54"),
-    ("14_eugene_cheah_featherless", "03:32:54", "03:42:10"),
-    ("15_max_buckley_exa_ai", "03:42:10", "03:54:00"),
-    ("16_mark_doyle_stripe", "03:54:00", "04:09:04"),
-    ("17_li_hau_tan_simular", "04:09:04", "04:20:24"),
-    ("18_break_lunch", "04:20:24", "05:33:27"),
-    ("19_ryo_lu_cursor", "05:33:27", "05:56:08"),
-    ("20_aosheng_ran_figma", "05:56:08", "06:08:04"),
-    ("21_selim_arguel_menlo", "06:08:04", "06:19:19"),
-    ("22_alberto_taiuti_reactor", "06:19:19", "06:30:19"),
-    ("23_jan_liphardt_openmind", "06:30:19", "06:40:53"),
-    ("24_andrew_tan_groq", "06:40:53", "06:51:45"),
-    ("25_daria_soboleva_cerebras", "06:51:45", "07:02:11"),
-    ("26_break_afternoon", "07:02:11", "07:02:42"),
-    ("27_keziah_afternoon_reset", "07:02:42", "07:33:02"),
-    ("28_zixuan_li_z_ai", "07:33:02", "07:55:31"),
-    ("29_boris_starkov_elevenlabs", "07:55:31", "08:07:29"),
-    ("30_jackman_ong_prime_intellect", "08:07:29", "08:19:29"),
-    ("31_michelle_julia_bluelabs", "08:19:29", "08:30:10"),
-    ("32_jacky_mok_reka", "08:30:10", "08:41:33"),
-    ("33_gokul_srinivasan_antim", "08:41:33", "08:53:58"),
-    ("34_wei_wei_hsu_lentil", "08:53:58", "09:02:39"),
-    ("35_anun_joshi_bland", "09:02:39", "09:15:05"),
-    ("36_linh_nguyen_obello", "09:15:05", "09:26:24"),
-    ("37_stefania_druga_sakana", "09:26:24", "09:38:59"),
-    ("38_swyx_agent_lab", "09:38:59", "10:01:52"),
-]
-
-
-def parse_hms(hms: str) -> float:
+def time_to_seconds(t: str) -> float:
     """Convert HH:MM:SS to total seconds."""
-    h, m, s = hms.split(":")
-    return int(h) * 3600 + int(m) * 60 + int(s)
+    parts = t.split(":")
+    return int(parts[0]) * 3600 + int(parts[1]) * 60 + int(parts[2])
 
 
-def build_schedule() -> list[tuple[str, float, float]]:
-    """Build the sorted schedule from TRANSCRIPT_SCHEDULE."""
-    return [(name, parse_hms(start), parse_hms(end)) for name, start, end in TRANSCRIPT_SCHEDULE]
+def slugify_segment(index: int, description: str) -> str:
+    """Generate a filename slug from a segment description."""
+    num = f"{index:02d}"
+
+    if description.lower().startswith("break:"):
+        name_part = description
+    elif ":" in description:
+        name_part = description.split(":")[0]
+    else:
+        name_part = description
+
+    slug = name_part.lower()
+    slug = re.sub(r"[^\w\s-]", "", slug)
+    slug = re.sub(r"[\s-]+", "_", slug)
+    slug = slug.strip("_")
+    if len(slug) > 60:
+        slug = slug[:60].rsplit("_", 1)[0]
+
+    return f"{num}_{slug}"
 
 
-def find_transcript(timestamp: float, schedule: list[tuple[str, float, float]]) -> str | None:
-    """Find which transcript folder a timestamp belongs to."""
-    for name, start, end in schedule:
+def parse_segments_file(filepath: str) -> list[tuple[str, float, float, str]]:
+    """Parse a segments file in the format: HH:MM:SS - Description.
+
+    Returns list of (folder_name, start_sec, end_sec, description) tuples.
+    """
+    raw = []
+    with open(filepath, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            match = re.match(r"(\d{2}:\d{2}:\d{2})\s*-\s*(.+)", line)
+            if match:
+                raw.append((match.group(1), match.group(2)))
+
+    segments = []
+    for i, (start, desc) in enumerate(raw):
+        end = raw[i + 1][0] if i < len(raw) - 1 else None
+        start_sec = time_to_seconds(start)
+        end_sec = time_to_seconds(end) if end else float("inf")
+        filename = slugify_segment(i + 1, desc)
+        segments.append((filename, start_sec, end_sec, desc))
+
+    return segments
+
+
+def find_segment(timestamp: float, schedule: list[tuple[str, float, float, str]]) -> str | None:
+    """Find which segment folder a timestamp belongs to."""
+    for name, start, end, _ in schedule:
         if start <= timestamp < end:
             return name
     return None
@@ -136,6 +135,7 @@ def frames_differ(frame_a: np.ndarray, frame_b: np.ndarray, threshold: float) ->
 def extract_slides(
     video_path: str,
     output_dir: str,
+    segments_file: str | None = None,
     interval_sec: float = 15.0,
     threshold: float = 50.0,
     roi: tuple[int, int, int, int] | None = None,
@@ -146,7 +146,7 @@ def extract_slides(
     """Extract unique slides from a video file.
 
     Returns a list of (timestamp_seconds, file_path) tuples.
-    If organize=True, saves into subfolders named by transcript.
+    If organize=True, saves into subfolders named by segment.
     """
     info = get_video_info(video_path)
 
@@ -176,11 +176,10 @@ def extract_slides(
         click.echo(f"  ROI crop: x={roi[0]} y={roi[1]} w={roi[2]} h={roi[3]}")
     click.echo(f"  Interval: {interval_sec}s  |  Change threshold: {threshold}%")
     if organize:
-        click.echo(f"  Organizing into transcript subfolders")
+        click.echo(f"  Organizing into segment subfolders")
     click.echo()
 
-    schedule = build_schedule() if organize else []
-    # Track slide count per transcript folder
+    schedule = parse_segments_file(segments_file) if organize and segments_file else []
     folder_counters: dict[str, int] = {}
 
     os.makedirs(output_dir, exist_ok=True)
@@ -208,7 +207,7 @@ def extract_slides(
             last_slide = processed
 
             if organize:
-                folder_name = find_transcript(timestamp, schedule)
+                folder_name = find_segment(timestamp, schedule)
                 if folder_name is None:
                     timestamp += interval_sec
                     continue
@@ -252,7 +251,13 @@ def parse_roi(value: str) -> tuple[int, int, int, int]:
     "-o", "--output",
     default=None,
     type=click.Path(path_type=Path),
-    help="Output directory for extracted slides. Defaults to '<video_name>_slides/'.",
+    help="Output directory for extracted slides. Defaults to 'slides/'.",
+)
+@click.option(
+    "--segments",
+    default=None,
+    type=click.Path(exists=True),
+    help="Path to segments definition file (format: HH:MM:SS - Description). Required with --organize.",
 )
 @click.option(
     "-i", "--interval",
@@ -278,7 +283,7 @@ def parse_roi(value: str) -> tuple[int, int, int, int]:
 @click.option(
     "--organize/--no-organize",
     default=False,
-    help="Organize slides into subfolders named by transcript.",
+    help="Organize slides into subfolders named by segment.",
 )
 @click.option(
     "-d", "--duration",
@@ -294,23 +299,28 @@ def parse_roi(value: str) -> tuple[int, int, int, int]:
     show_default=True,
     help="Start processing from this timestamp in seconds.",
 )
-def cli(video: Path, output: Path | None, interval: float, threshold: float, roi: str | None, organize: bool, duration: float | None, start: float) -> None:
-    """Extract presentation slides from an MP4 video file.
+def cli(video: Path, output: Path | None, segments: str | None, interval: float, threshold: float, roi: str | None, organize: bool, duration: float | None, start: float) -> None:
+    """Extract presentation slides from a video file.
 
     Scrubs through VIDEO at regular intervals, detects frame changes
     using pixel-difference thresholds, and saves unique slides as PNG images.
 
     Use --roi to crop to the slide region (e.g. right side of a livestream).
-    Use --organize to sort slides into per-talk folders matching the transcripts.
+    Use --organize with --segments to sort slides into per-talk folders.
     """
     if output is None:
         output = Path("slides")
+
+    if organize and not segments:
+        click.echo("Error: --segments is required when using --organize.", err=True)
+        sys.exit(1)
 
     roi_tuple = parse_roi(roi) if roi else None
 
     extract_slides(
         video_path=str(video),
         output_dir=str(output),
+        segments_file=segments,
         interval_sec=interval,
         threshold=threshold,
         roi=roi_tuple,
